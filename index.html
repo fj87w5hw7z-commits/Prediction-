@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Lab Pro Max</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f4f6fc;color:#18213a;
+}
+header{
+ background:linear-gradient(120deg,#253cba,#7544d8);
+ color:white;padding:25px 18px;border-radius:0 0 25px 25px;
+}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0;color:#e1e5ff}
+.container{max-width:750px;margin:auto;padding:17px}
+.card{
+ background:white;border-radius:18px;padding:18px;
+ margin:14px 0;box-shadow:0 5px 22px #17265b12;
+}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tab{
+ border:0;padding:13px 4px;border-radius:12px;
+ background:#edf0fa;color:#333;font-weight:bold;
+}
+.tab.active{background:#354bc4;color:white}
+input{
+ width:100%;padding:15px;border:1px solid #dce1ef;
+ border-radius:12px;font-size:16px;margin:12px 0;
+ outline:none;
+}
+button{cursor:pointer}
+.primary{
+ width:100%;padding:15px;border:0;border-radius:12px;
+ background:linear-gradient(120deg,#354bc4,#8150df);
+ color:white;font-size:16px;font-weight:bold;
+}
+.result{
+ text-align:center;background:#f0f2ff;
+ border-radius:15px;padding:20px;margin-top:15px;
+}
+.number{font-size:48px;font-weight:800;color:#384bc3}
+.small{font-size:13px;color:#78809a}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#f4f5ff;padding:16px;border-radius:13px}
+.stat strong{font-size:24px;display:block;color:#394bc3}
+.history-item{
+ display:flex;justify-content:space-between;gap:10px;
+ padding:13px 3px;border-bottom:1px solid #edf0f5;
+ font-size:14px;
+}
+.clear{
+ background:#fff0f0;color:#d33;border:0;
+ padding:10px 14px;border-radius:9px;
+}
+footer{text-align:center;color:#8990a5;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>NUMBER LAB PRO MAX</h1>
+ <p>Number Mathematics & Practice Dashboard</p>
+</header>
+
+<div class="container">
+
+ <div class="card">
+  <h3>अपना टाइमर चुनें</h3>
+  <div class="tabs">
+   <button class="tab active" onclick="changeMode('30S',this)">30 Sec</button>
+   <button class="tab" onclick="changeMode('1M',this)">1 Min</button>
+   <button class="tab" onclick="changeMode('3M',this)">3 Min</button>
+   <button class="tab" onclick="changeMode('5M',this)">5 Min</button>
+  </div>
+  <p class="small" id="selectedMode">Selected: 30 Seconds</p>
+ </div>
+
+ <div class="card">
+  <h3>गणित अभ्यास</h3>
+  <label>अपना Practice Number डालें</label>
+  <input id="roundInput" type="number" placeholder="जैसे 12345">
+  <button class="primary" onclick="calculate()">CALCULATE</button>
+
+  <div class="result" id="result">
+   <div class="small">आपका गणितीय परिणाम</div>
+   <div class="number">--</div>
+   <p class="small">अभी कोई गणना नहीं हुई</p>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>Calculation Details</h3>
+  <div id="mathDetails" class="small">
+   यहाँ गणना के चरण दिखाई देंगे।
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>Dashboard Statistics</h3>
+  <div class="stats">
+   <div class="stat">
+    <strong id="total">0</strong>
+    <span class="small">कुल अभ्यास</span>
+   </div>
+   <div class="stat">
+    <strong id="unique">0</strong>
+    <span class="small">अलग नंबर</span>
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <h3>Practice History</h3>
+   <button class="clear" onclick="clearHistory()">Clear</button>
+  </div>
+  <div id="history">
+   <p class="small">अभी कोई रिकॉर्ड नहीं है।</p>
+  </div>
+ </div>
+
+ <footer>
+  NUMBER LAB PRO MAX · Educational Mathematics Demo
+  <br><br>
+  यह अभ्यास के लिए है, किसी वास्तविक गेम का परिणाम या भविष्यवाणी नहीं।
+ </footer>
+
+</div>
+
+<script>
+let mode="30S";
+
+const labels={
+ "30S":"30 Seconds",
+ "1M":"1 Minute",
+ "3M":"3 Minutes",
+ "5M":"5 Minutes"
+};
+
+let histories=JSON.parse(
+ localStorage.getItem("numberLabHistory") || "{}"
+);
+
+function getHistory(){
+ if(!histories[mode]) histories[mode]=[];
+ return histories[mode];
+}
+
+function save(){
+ localStorage.setItem(
+  "numberLabHistory",JSON.stringify(histories)
+ );
+}
+
+function changeMode(value,button){
+ mode=value;
+
+ document.querySelectorAll(".tab").forEach(
+  b=>b.classList.remove("active")
+ );
+
+ button.classList.add("active");
+ document.getElementById("selectedMode").textContent=
+  "Selected: "+labels[mode];
+
+ document.getElementById("roundInput").value="";
+ document.getElementById("result").innerHTML=
+  '<div class="small">आपका गणितीय परिणाम</div><div class="number">--</div><p class="small">नया अभ्यास शुरू करें</p>';
+
+ document.getElementById("mathDetails").textContent=
+  "यहाँ गणना के चरण दिखाई देंगे।";
+
+ renderHistory();
+}
+
+function calculate(){
+ const input=document.getElementById("roundInput").value.trim();
+
+ if(!/^\d+$/.test(input)){
+  alert("कृपया केवल अंक डालें।");
+  return;
+ }
+
+ const digits=input.split("").map(Number);
+
+ const sum=digits.reduce((a,b)=>a+b,0);
+ const product=digits.reduce((a,b)=>a*b,1);
+ const last=digits[digits.length-1];
+
+ const remainder=sum%10;
+
+ document.getElementById("result").innerHTML=`
+  <div class="small">गणितीय अभ्यास परिणाम</div>
+  <div class="number">${remainder}</div>
+  <p class="small">यह केवल अंकगणित का परिणाम है।</p>
+ `;
+
+ document.getElementById("mathDetails").innerHTML=`
+  <p><b>अंक:</b> ${digits.join(" + ")}</p>
+  <p><b>अंकों का योग:</b> ${sum}</p>
+  <p><b>अंकों का गुणनफल:</b> ${product}</p>
+  <p><b>अंतिम अंक:</b> ${last}</p>
+  <p><b>योग को 10 से भाग देने पर शेष:</b> ${remainder}</p>
+ `;
+
+ const record={
+  input,
+  sum,
+  product,
+  result:remainder,
+  time:new Date().toLocaleString("hi-IN")
+ };
+
+ getHistory().unshift(record);
+ save();
+ renderHistory();
+}
+
+function renderHistory(){
+ const data=getHistory();
+
+ document.getElementById("total").textContent=data.length;
+
+ document.getElementById("unique").textContent=
+  new Set(data.map(x=>x.input)).size;
+
+ const box=document.getElementById("history");
+
+ if(data.length===0){
+  box.innerHTML='<p class="small">अभी कोई रिकॉर्ड नहीं है।</p>';
+  return;
+ }
+
+ box.innerHTML=data.map(item=>`
+  <div class="history-item">
+   <div>
+    <b>Practice: ${item.input}</b>
+    <div class="small">${item.time}</div>
+   </div>
+   <div style="text-align:right">
+    <b>${item.result}</b>
+    <div class="small">योग: ${item.sum}</div>
+   </div>
+  </div>
+ `).join("");
+}
+
+function clearHistory(){
+ if(!confirm("क्या आप इस टाइमर की हिस्ट्री हटाना चाहते हैं?"))
+  return;
+
+ histories[mode]=[];
+ save();
+ renderHistory();
+}
+
+renderHistory();
+</script>
+
+</body>
+</html>
