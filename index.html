@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NUMBER LAB PRO MAX</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fc;color:#202943;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#263fbd,#7946d8);padding:25px 18px;color:white;border-radius:0 0 25px 25px}
+header h1{font-size:24px;margin:0}
+header p{margin:8px 0 0;color:#e2e5ff;font-size:13px}
+.container{max-width:720px;margin:auto;padding:15px}
+.card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 22px #18295a10}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tab{border:0;border-radius:10px;padding:13px 2px;background:#edf0fa;font-weight:bold;color:#39415c}
+.tab.active{background:#394cc4;color:white}
+label{font-size:13px;font-weight:bold}
+input{width:100%;padding:14px;margin:9px 0 16px;border:1px solid #dce1ee;border-radius:11px;font-size:16px;outline:none}
+input:focus{border-color:#5968d9}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.six input{text-align:center;padding:13px 2px;font-weight:bold}
+.primary{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(110deg,#354bc4,#814bdc);color:white;font-size:16px;font-weight:bold}
+.result{background:#f0f2ff;text-align:center;border-radius:16px;padding:23px;margin-top:16px}
+.number{font-size:60px;font-weight:900;color:#394bc4}
+.small{font-size:12px;color:#7e879e}
+.pill{display:inline-block;padding:8px 15px;border-radius:30px;background:#e4e8ff;color:#3549bd;font-weight:bold;margin:5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#f2f3ff;border-radius:13px;padding:15px}
+.stat strong{display:block;font-size:25px;color:#394bc4}
+.history-item{display:flex;justify-content:space-between;gap:8px;padding:13px 2px;border-bottom:1px solid #edf0f5;font-size:13px}
+.clear{border:0;border-radius:9px;padding:9px 12px;background:#fff0f0;color:#d33}
+footer{text-align:center;font-size:11px;color:#8c94a8;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>NUMBER LAB PRO MAX</h1>
+<p>Number Research & Mathematics Demo</p>
+</header>
+<div class="container">
+
+<div class="card">
+<h3>SELECT TIMER</h3>
+<div class="tabs">
+<button class="tab active" onclick="setMode('30S',this)">30 SEC</button>
+<button class="tab" onclick="setMode('1M',this)">1 MIN</button>
+<button class="tab" onclick="setMode('3M',this)">3 MIN</button>
+<button class="tab" onclick="setMode('5M',this)">5 MIN</button>
+</div>
+<p class="small" id="modeText">Selected: 30 Seconds</p>
+</div>
+
+<div class="card">
+<h3>ENTER ROUND ID</h3>
+<input id="round" placeholder="Enter Practice Round ID" maxlength="30">
+
+<h3>LAST 6 NUMBERS</h3>
+<p class="small">छह अभ्यास नंबर डालें (0 से 9)</p>
+<div class="six">
+<input class="digit" type="number" min="0" max="9" placeholder="1">
+<input class="digit" type="number" min="0" max="9" placeholder="2">
+<input class="digit" type="number" min="0" max="9" placeholder="3">
+<input class="digit" type="number" min="0" max="9" placeholder="4">
+<input class="digit" type="number" min="0" max="9" placeholder="5">
+<input class="digit" type="number" min="0" max="9" placeholder="6">
+</div>
+<button class="primary" onclick="analyze()">ANALYZE DEMO</button>
+
+<div class="result" id="result">
+<div class="small">DEMO RESULT</div>
+<div class="number">--</div>
+<div class="small">Enter your practice data</div>
+</div>
+</div>
+
+<div class="card">
+<h3>OVERVIEW</h3>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="small">Total Entries</span></div>
+<div class="stat"><strong id="unique">0</strong><span class="small">Unique IDs</span></div>
+</div>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h3>HISTORY</h3>
+<button class="clear" onclick="clearData()">CLEAR</button>
+</div>
+<div id="history"><p class="small">No records yet.</p></div>
+</div>
+
+<footer>
+NUMBER LAB PRO MAX · Educational Demo Only<br><br>
+यह डेमो वास्तविक गेम के नतीजे या भविष्यवाणी नहीं बताता।
+</footer>
+</div>
+
+<script>
+let mode="30S";
+let database=JSON.parse(localStorage.getItem("nlpm_data")||"{}");
+const names={"30S":"30 Seconds","1M":"1 Minute","3M":"3 Minutes","5M":"5 Minutes"};
+
+function records(){
+ if(!database[mode])database[mode]=[];
+ return database[mode];
+}
+function save(){
+ localStorage.setItem("nlpm_data",JSON.stringify(database));
+}
+function setMode(m,btn){
+ mode=m;
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ document.getElementById("modeText").textContent="Selected: "+names[m];
+ document.getElementById("round").value="";
+ document.querySelectorAll(".digit").forEach(x=>x.value="");
+ document.getElementById("result").innerHTML=
+ '<div class="small">DEMO RESULT</div><div class="number">--</div><div class="small">Enter your practice data</div>';
+ render();
+}
+function analyze(){
+ let id=document.getElementById("round").value.trim();
+ let inputs=[...document.querySelectorAll(".digit")];
+ let nums=inputs.map(x=>x.value.trim());
+
+ if(!id){alert("Practice Round ID डालें");return}
+ if(nums.some(x=>x===""||!Number.isInteger(Number(x))||Number(x)<0||Number(x)>9)){
+  alert("सभी छह बॉक्स में 0 से 9 तक नंबर डालें");return;
+ }
+
+ let values=nums.map(Number);
+ let sum=values.reduce((a,b)=>a+b,0);
+ let product=values.reduce((a,b)=>a*b,1);
+ let reverse=values.slice().reverse().join("");
+ let demo=(sum+product+Number(reverse.slice(0,2)))%10;
+
+ let item={
+  id,values,result:demo,
+  time:new Date().toLocaleString("hi-IN")
+ };
+
+ records().unshift(item);
+ save();
+
+ document.getElementById("result").innerHTML=`
+ <div class="small">MATHEMATICAL DEMO RESULT</div>
+ <div class="number">${demo}</div>
+ <span class="pill">Practice Number</span>
+ <p class="small">यह गणितीय डेमो है, भविष्यवाणी नहीं।</p>`;
+
+ render();
+}
+function render(){
+ let data=records();
+ document.getElementById("total").textContent=data.length;
+ document.getElementById("unique").textContent=new Set(data.map(x=>x.id)).size;
+ let box=document.getElementById("history");
+ if(!data.length){
+  box.innerHTML='<p class="small">No records yet.</p>';return;
+ }
+ box.innerHTML=data.map(x=>`
+ <div class="history-item">
+ <div><b>ID: ${escapeHTML(x.id)}</b>
+ <div class="small">${x.values.join(" · ")}</div>
+ <div class="small">${escapeHTML(x.time)}</div></div>
+ <div style="text-align:right"><b style="font-size:22px;color:#394bc4">${x.result}</b>
+ <div class="small">Demo</div></div>
+ </div>`).join("");
+}
+function clearData(){
+ if(!confirm("इस टाइमर की हिस्ट्री हटाएँ?"))return;
+ database[mode]=[];
+ save();render();
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+render();
+</script>
+</body>
+</html>
