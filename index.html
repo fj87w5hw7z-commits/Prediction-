@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Number Lab Pro Max</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fc;color:#202944;font-family:Arial,sans-serif}
+header{padding:25px 18px;background:linear-gradient(120deg,#263eb7,#8045d9);color:white;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:24px}
+header p{font-size:13px;color:#e1e5ff}
+main{max-width:720px;margin:auto;padding:15px}
+.card{background:white;padding:18px;border-radius:17px;margin:14px 0;box-shadow:0 5px 20px #1c2a5010}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tab{padding:13px 2px;border:0;border-radius:10px;background:#edf0fa;font-weight:bold}
+.tab.active{background:#394bc4;color:white}
+input{width:100%;padding:14px;border:1px solid #dce1ed;border-radius:11px;margin:9px 0 15px;font-size:16px}
+button{cursor:pointer}
+.primary{width:100%;padding:15px;border:0;border-radius:11px;background:linear-gradient(110deg,#354bc4,#804bd9);color:white;font-weight:bold;font-size:15px}
+.secondary{padding:11px;border:0;border-radius:10px;background:#edf0ff;color:#394bc4;font-weight:bold}
+.result{text-align:center;padding:22px;background:#f0f2ff;border-radius:14px;margin-top:15px}
+.big-number{font-size:55px;font-weight:900;color:#394bc4}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{padding:15px;background:#f2f3ff;border-radius:12px}
+.stat strong{font-size:25px;color:#394bc4;display:block}
+.small{font-size:12px;color:#7e879d}
+.item{padding:13px 0;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+footer{text-align:center;padding:20px;color:#8b93a8;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+<h1>NUMBER LAB PRO MAX</h1>
+<p>Mathematics Practice Dashboard</p>
+</header>
+
+<main>
+<div class="card">
+<h3>SELECT TIMER</h3>
+<div class="tabs">
+<button class="tab active" onclick="setMode('30S',this)">30 SEC</button>
+<button class="tab" onclick="setMode('1M',this)">1 MIN</button>
+<button class="tab" onclick="setMode('3M',this)">3 MIN</button>
+<button class="tab" onclick="setMode('5M',this)">5 MIN</button>
+</div>
+<p class="small" id="modeText">Selected: 30 Seconds</p>
+</div>
+
+<div class="card">
+<h3>NEW PRACTICE ROUND</h3>
+<label>Round ID</label>
+<input id="roundId" placeholder="Enter Round ID">
+
+<button class="primary" onclick="generateDemo()">GENERATE DEMO NUMBER</button>
+
+<div class="result" id="result">
+<div class="small">DEMO NUMBER</div>
+<div class="big-number">--</div>
+<p class="small">Enter a practice Round ID</p>
+</div>
+</div>
+
+<div class="card">
+<h3>ENTER YOUR PRACTICE NUMBER</h3>
+<label>अपना दर्ज किया हुआ नंबर (0–9)</label>
+<input id="actualNumber" type="number" min="0" max="9" placeholder="Enter number">
+<button class="primary" onclick="saveEntry()">SAVE PRACTICE ENTRY</button>
+<p class="small">यह नंबर अगले गणितीय अभ्यास में शामिल होगा।</p>
+</div>
+
+<div class="card">
+<h3>STATISTICS</h3>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="small">Total Entries</span></div>
+<div class="stat"><strong id="last">--</strong><span class="small">Last Entered Number</span></div>
+</div>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h3>ROUND HISTORY</h3>
+<button class="secondary" onclick="clearHistory()">CLEAR</button>
+</div>
+<div id="history"><p class="small">No records yet.</p></div>
+</div>
+
+<div class="card">
+<h3>🏆 PRACTICE LEADERBOARD</h3>
+<div id="leaderboard"><p class="small">अभी कोई रिकॉर्ड नहीं है।</p></div>
+</div>
+
+<footer>
+NUMBER LAB PRO MAX<br>
+Educational Mathematics Simulator Only.
+</footer>
+</main>
+
+<script>
+let mode="30S";
+let db=JSON.parse(localStorage.getItem("nlpm_final")||"{}");
+let pending=null;
+
+const modeNames={
+ "30S":"30 Seconds","1M":"1 Minute",
+ "3M":"3 Minutes","5M":"5 Minutes"
+};
+
+function getData(){
+ if(!db[mode])db[mode]=[];
+ return db[mode];
+}
+function persist(){
+ localStorage.setItem("nlpm_final",JSON.stringify(db));
+}
+function setMode(m,btn){
+ mode=m;
+ pending=null;
+ document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ document.getElementById("modeText").textContent="Selected: "+modeNames[m];
+ document.getElementById("roundId").value="";
+ document.getElementById("actualNumber").value="";
+ document.getElementById("result").innerHTML=
+ '<div class="small">DEMO NUMBER</div><div class="big-number">--</div><p class="small">Enter a practice Round ID</p>';
+ render();
+}
+function generateDemo(){
+ let id=document.getElementById("roundId").value.trim();
+ if(!id){alert("Round ID डालें");return;}
+
+ let previous=getData().length ? getData()[0].actual : 0;
+ let sum=0;
+ for(let c of id)sum+=c.charCodeAt(0);
+
+ // Educational demonstration only: not a game prediction.
+ let demo=(sum+previous)%10;
+ pending={id,demo,previous};
+
+ document.getElementById("result").innerHTML=`
+ <div class="small">MATHEMATICS DEMO RESULT</div>
+ <div class="big-number">${demo}</div>
+ <p class="small">Previous practice input: ${previous}</p>
+ `;
+}
+function saveEntry(){
+ if(!pending){alert("पहले Demo Number Generate करें");return;}
+ let input=document.getElementById("actualNumber").value;
+ if(input===""||!Number.isInteger(Number(input))||Number(input)<0||Number(input)>9){
+  alert("0 से 9 के बीच नंबर डालें");return;
+ }
+ if(getData().some(x=>x.id===pending.id)){
+  alert("यह Practice ID पहले से सेव है।");return;
+ }
+ getData().unshift({
+  id:pending.id,
+  demo:pending.demo,
+  actual:Number(input),
+  previous:pending.previous,
+  time:new Date().toLocaleString("hi-IN")
+ });
+ pending=null;
+ document.getElementById("actualNumber").value="";
+ persist();
+ render();
+ alert("Practice entry saved!");
+}
+function render(){
+ let data=getData();
+ document.getElementById("total").textContent=data.length;
+ document.getElementById("last").textContent=data.length?data[0].actual:"--";
+
+ let h=document.getElementById("history");
+ h.innerHTML=data.length?data.map(x=>`
+ <div class="item">
+ <div><b>ID: ${safe(x.id)}</b>
+ <div class="small">Demo: ${x.demo} · Entered: ${x.actual}</div>
+ <div class="small">${safe(x.time)}</div></div>
+ <b>${x.actual}</b>
+ </div>`).join(""):'<p class="small">No records yet.</p>';
+
+ let all=Object.entries(db).flatMap(([timer,items])=>
+ (items||[]).map(x=>({...x,timer}))
+ );
+ all.sort((a,b)=>b.actual-a.actual);
+ let top=all.slice(0,10);
+ document.getElementById("leaderboard").innerHTML=top.length?
+ top.map((x,i)=>`
+ <div class="item">
+ <div><b>#${i+1} ${safe(x.id)}</b>
+ <div class="small">${x.timer} · Practice entry</div></div>
+ <b>${x.actual}</b>
+ </div>`).join(""):'<p class="small">अभी कोई रिकॉर्ड नहीं है।</p>';
+}
+function clearHistory(){
+ if(!confirm("इस टाइमर की हिस्ट्री हटाएँ?"))return;
+ db[mode]=[];
+ pending=null;
+ persist();render();
+}
+function safe(v){
+ return String(v).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+render();
+</script>
+</body>
+</html>
